@@ -1,0 +1,14 @@
+streamlit
+pandas
+plotly
+numpy
+scikit-learn
+scipy
+openpyxl
+kaleido
+python-docx
+python-pptx
+matplotlib
+seaborn
+statsmodels
+watchdog
