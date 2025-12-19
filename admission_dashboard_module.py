@@ -680,9 +680,10 @@ def render_admission_dashboard():
             st.markdown("---")
             
             # --------------------------
-            # ENHANCED FUNNEL & GAUGE CHARTS
             # --------------------------
-            col_funnel, col_gauge, col_trend = st.columns([2, 1, 1])
+            # ENHANCED FUNNEL & TREND CHARTS
+            # --------------------------
+            col_funnel, col_trend = st.columns([2, 1])
             
             with col_funnel:
                 st.subheader("🔻 Admission Funnel Analysis")
@@ -703,38 +704,6 @@ def render_admission_dashboard():
                 st.markdown(f"- Enquiry → Applicant: **{enquiry_to_applicant_rate:.1f}%**")
                 st.markdown(f"- Applicant → Admit: **{applicant_to_admit_rate:.1f}%**")
                 st.markdown(f"- Overall Conversion: **{overall_conversion_rate:.1f}%**")
-                
-            with col_gauge:
-                st.subheader("⚡ Conversion Efficiency")
-                conv_rate = (total_admissions / enquiries_count * 100) if enquiries_count > 0 else 0
-                fig_gauge = go.Figure(go.Indicator(
-                    mode = "gauge+number+delta",
-                    value = conv_rate,
-                    delta = {'reference': 15, 'increasing': {'color': "#10b981"}},  # Benchmark at 15%
-                    title = {'text': "Enquiry to Admit %", 'font': {'color': 'white'}},
-                    number = {'suffix': "%", 'font': {'color': 'white'}},
-                    gauge = {
-                        'axis': {'range': [None, 100], 'tickcolor': "white"},
-                        'bar': {'color': "#10b981"},
-                        'bgcolor': "rgba(0,0,0,0)",
-                        'borderwidth': 2,
-                        'bordercolor': "#333",
-                        'steps': [
-                            {'range': [0, 30], 'color': '#334155'},
-                            {'range': [30, 70], 'color': '#1e293b'},
-                            {'range': [70, 100], 'color': '#0f172a'}],
-                        'threshold': {
-                            'line': {'color': "#f59e0b", 'width': 4},
-                            'thickness': 0.75,
-                            'value': 15}}))  # Industry benchmark
-                fig_gauge.update_layout(paper_bgcolor='rgba(0,0,0,0)', font={'color': "white", 'family': "Rajdhani"})
-                st.plotly_chart(fig_gauge, use_container_width=True)
-                
-                # Performance insight
-                if conv_rate > 15:
-                    st.success(f"✅ Outperforming industry benchmark by {conv_rate-15:.1f}%")
-                else:
-                    st.warning(f"⚠️ Below industry benchmark by {15-conv_rate:.1f}%")
                     
             with col_trend:
                 st.subheader("📈 Growth Trend")
@@ -931,6 +900,50 @@ def render_admission_dashboard():
 
         with tab2:
             st.subheader("📌 Detailed Key Performance Indicators")
+            
+            # --------------------------
+            # MOVED: CONVERSION EFFICIENCY GAUGE
+            # --------------------------
+            st.markdown("### ⚡ Process Efficiency")
+            col_eff1, col_eff2 = st.columns([1, 2])
+            
+            with col_eff1:
+                # Use variables from Tab 1 scope (total_admissions, enquiries_count)
+                conv_rate = (total_admissions / enquiries_count * 100) if enquiries_count > 0 else 0
+                
+                fig_gauge = go.Figure(go.Indicator(
+                    mode = "gauge+number+delta",
+                    value = conv_rate,
+                    delta = {'reference': 15, 'increasing': {'color': "#10b981"}},
+                    title = {'text': "Enquiry to Admit %", 'font': {'color': 'white'}},
+                    number = {'suffix': "%", 'font': {'color': 'white'}},
+                    gauge = {
+                        'axis': {'range': [None, 100], 'tickcolor': "white"},
+                        'bar': {'color': "#10b981"},
+                        'bgcolor': "rgba(0,0,0,0)",
+                        'borderwidth': 2,
+                        'bordercolor': "#333",
+                        'steps': [
+                            {'range': [0, 30], 'color': '#334155'},
+                            {'range': [30, 70], 'color': '#1e293b'},
+                            {'range': [70, 100], 'color': '#0f172a'}],
+                        'threshold': {
+                            'line': {'color': "#f59e0b", 'width': 4},
+                            'thickness': 0.75,
+                            'value': 15}}))
+                fig_gauge.update_layout(height=300, margin=dict(l=20,r=20,t=50,b=20), paper_bgcolor='rgba(0,0,0,0)', font={'color': "white", 'family': "Rajdhani"})
+                st.plotly_chart(fig_gauge, use_container_width=True)
+                
+            with col_eff2:
+                st.markdown("#### Efficiency Analysis")
+                if conv_rate > 15:
+                    st.success(f"✅ **High Efficiency:** Your conversion rate of {conv_rate:.1f}% is outperforming the industry benchmark of 15%. This indicates strong lead qualification and effective counseling.")
+                else:
+                    st.warning(f"⚠️ **Opportunity for Growth:** Your conversion rate of {conv_rate:.1f}% is below the industry benchmark (15%). Consider reviewing your lead nurturing process.")
+                
+                st.info(f"**Funnel Context:** Converting {total_admissions:,} admissions from a pool of {enquiries_count:,} enquiries.")
+
+            st.markdown("---")
             
             if not filtered_df.empty:
                 # Row 1: Enhanced Basic Distributions
